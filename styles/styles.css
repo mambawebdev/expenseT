@@ -231,7 +231,7 @@ h2{
     margin-left: 12px;
 }
 
-.transition:hover .delete-btn{
+.transaction:hover .delete-btn{
     opacity: 1;
 }
 

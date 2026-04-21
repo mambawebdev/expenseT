@@ -5,6 +5,7 @@ const transactionListEl = document.getElementById("transaction-list");
 const transactionFormEl = document.getElementById("transaction-form");
 const descriptionEl = document.getElementById("description");
 const amountEl = document.getElementById("amount");
+console.log(incomeAmountEl)
 
 
 /* Storing previous transaction in localstorage */
@@ -24,15 +25,14 @@ const addTransaction = (ev) => {
         description,
         amount
     })
-
-    console.log(transactions);
+    
 
     // Save to localStorage
 
     localStorage.setItem("transactions", JSON.stringify(transactions));
 
     updateTransactionList();
-    // updateSummary();
+    updateSummary();
 
     transactionFormEl.reset()
 }
@@ -57,19 +57,53 @@ const createTransactionElement = (transaction) => {
     li.classList.add(transaction.amount > 0 ? "income" : "expense");
 
     // <!-- TODO: Update the amount formatting --!>
+    
     li.innerHTML = `
         <span>${transaction.description}</span>
         <span>
-            ${transaction.amount}
-            <button class="delete-btn" onclick="removeTransaction(${transaction.id})">x</button>
+            ${formatCurrency(transaction.amount)}
+            <button class="delete-btn" onclick="removeTransaction(${transaction.id})">X</button>
         </span>
     `
 
     return li
 }
 
-// const removeTransaction = () => {
+const removeTransaction = (id) => {
+    // filter out of one we wanted to delete
+    transactions = transactions.filter(transaction => transaction.id !== id);
+    localStorage.setItem("transactions", JSON.stringify(transactions));
+
+    updateTransactionList();
+    updateSummary();
+}
+
+const updateSummary = () => {
+
+    // 100, -50, 200, -200
+    const balance = transactions.reduce((acc, transaction) => acc + transaction.amount, 0)
+
+    const income = transactions.filter(transaction => transaction.amount > 0).reduce((acc, transaction) => acc + transaction.amount, 0);
+    const expenses = transactions.filter(transaction => transaction.amount < 0).reduce((acc, transaction) => acc + transaction.amount, 0);
     
-// }
+    // <!-- TODO: --!>
+    
+    balanceEl.textContent = formatCurrency(balance);
+    incomeAmountEl.textContent = formatCurrency(income);
+    expenseAmountEl.textContent = formatCurrency(expenses);
+
+}
+
+const formatCurrency = (number) => {
+    return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+    }).format(number);
+}
+
+// Initial render
+
+updateSummary()
+updateTransactionList();
 
 transactionFormEl.addEventListener("submit", addTransaction)
